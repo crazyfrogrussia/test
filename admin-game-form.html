@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админка — Добавление игры</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #0f172a;
+      --surface: rgba(15, 23, 42, 0.75);
+      --surface-strong: rgba(15, 23, 42, 0.95);
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #a855f7;
+      --stroke: rgba(148, 163, 184, 0.35);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --success: #34d399;
+      --danger: #f87171;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-xl: 0 20px 60px rgba(15, 23, 42, 0.55);
+      --shadow-sm: 0 10px 30px rgba(15, 23, 42, 0.35);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Manrope', sans-serif;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.35), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.2), transparent 40%),
+                  var(--bg);
+      color: var(--text-main);
+      display: grid;
+      place-items: center;
+      padding: clamp(24px, 6vw, 56px) clamp(18px, 5vw, 64px);
+    }
+
+    .admin-shell {
+      width: min(1200px, 100%);
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 32px;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      box-shadow: var(--shadow-xl);
+      backdrop-filter: blur(24px);
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      .admin-shell {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        order: 2;
+      }
+    }
+
+    aside {
+      padding: 32px 28px;
+      background: var(--surface-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: white;
+    }
+
+    .brand span {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 10px 25px rgba(99, 102, 241, 0.35);
+    }
+
+    nav ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    nav a.active,
+    nav a:hover {
+      color: white;
+      border-color: rgba(99, 102, 241, 0.6);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(14, 165, 233, 0.15));
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.12);
+      color: inherit;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    main {
+      padding: 40px clamp(24px, 6vw, 48px);
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(79, 70, 229, 0.45);
+    }
+
+    .btn.secondary {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-main);
+      box-shadow: none;
+    }
+
+    .form-card {
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.8));
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: var(--shadow-xl);
+      display: grid;
+      gap: 28px;
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px 24px;
+    }
+
+    label.input-field {
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .input-shell {
+      position: relative;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="url"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--stroke);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text-main);
+      font-size: 15px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(99, 102, 241, 0.75);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .character-counter {
+      text-align: right;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--text-main);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip button {
+      all: unset;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary-light);
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+
+    .toggle input {
+      display: none;
+    }
+
+    .toggle-slider {
+      width: 48px;
+      height: 28px;
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-slider::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      transition: transform 0.25s ease;
+    }
+
+    .toggle input:checked + .toggle-slider {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    }
+
+    .toggle input:checked + .toggle-slider::after {
+      transform: translateX(20px);
+    }
+
+    .dropzone {
+      border: 1px dashed rgba(148, 163, 184, 0.4);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: grid;
+      gap: 12px;
+      place-items: center;
+      text-align: center;
+      background: rgba(99, 102, 241, 0.08);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .dropzone:hover {
+      border-color: rgba(99, 102, 241, 0.7);
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .preview {
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-placeholder {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .range-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .range-output {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.45);
+    }
+
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--success);
+      font-weight: 600;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-banner.visible {
+      display: inline-flex;
+    }
+
+    .status-banner.danger {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .form-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside>
+      <div class="brand"><span>VG</span>Vortex Games</div>
+      <nav>
+        <ul>
+          <li><a class="active" href="#"><span class="nav-icon">+</span> Добавить игру</a></li>
+          <li><a href="#"><span class="nav-icon">📦</span> Каталог</a></li>
+          <li><a href="#"><span class="nav-icon">🧾</span> Заказы</a></li>
+          <li><a href="#"><span class="nav-icon">👥</span> Клиенты</a></li>
+          <li><a href="#"><span class="nav-icon">⚙️</span> Настройки</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main>
+      <div class="page-header">
+        <div>
+          <h1>Добавление новой игры</h1>
+          <p class="help-text">Заполните карточку товара, и игра появится в каталоге вашего интернет-магазина.</p>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" type="button">Сохранить черновик</button>
+          <button class="btn" type="button">Опубликовать</button>
+        </div>
+      </div>
+
+      <section class="form-card">
+        <div class="status-banner" id="formStatus">Игра успешно сохранена 🎉</div>
+
+        <form id="gameForm" novalidate>
+          <h2 class="section-title">Основная информация</h2>
+          <div class="form-grid">
+            <label class="input-field">
+              Название игры
+              <div class="input-shell">
+                <input type="text" name="title" placeholder="Например, Horizon Forbidden West" required>
+              </div>
+            </label>
+            <label class="input-field">
+              Издатель
+              <div class="input-shell">
+                <input type="text" name="publisher" placeholder="Sony Interactive Entertainment" required>
+              </div>
+            </label>
+            <label class="input-field">
+              Платформа
+              <select name="platform" required>
+                <option value="">Выберите платформу</option>
+                <option>PlayStation 5</option>
+                <option>PlayStation 4</option>
+                <option>Xbox Series X|S</option>
+                <option>PC (Windows)</option>
+                <option>Nintendo Switch</option>
+                <option>VR</option>
+              </select>
+            </label>
+            <label class="input-field">
+              Дата релиза
+              <input type="date" name="releaseDate" required>
+            </label>
+            <label class="input-field">
+              Жанр
+              <input type="text" name="genre" placeholder="Action / RPG" required>
+            </label>
+            <label class="input-field">
+              SKU / Артикул
+              <div class="input-shell">
+                <input type="text" name="sku" placeholder="VORTEX-001" required>
+              </div>
+            </label>
+          </div>
+
+          <h2 class="section-title">Контент и описание</h2>
+          <div class="form-grid">
+            <label class="input-field" style="grid-column: 1 / -1;">
+              Ключевые особенности
+              <div class="input-shell">
+                <input type="text" id="featureInput" placeholder="Нажмите Enter чтобы добавить" autocomplete="off">
+              </div>
+              <div class="chips" id="featureList" aria-live="polite"></div>
+            </label>
+            <label class="input-field" style="grid-column: 1 / -1;">
+              Описание
+              <textarea name="description" maxlength="1000" placeholder="Расскажите покупателям, почему стоит выбрать именно эту игру..." required></textarea>
+              <div class="character-counter"><span id="descCount">0</span>/1000</div>
+            </label>
+          </div>
+
+          <h2 class="section-title">Медиа</h2>
+          <div class="form-grid">
+            <label class="input-field">
+              Обложка
+              <div class="dropzone" id="coverDropzone">
+                <input type="file" accept="image/*" id="coverInput" hidden>
+                <p>Перетащите изображение или <button type="button" class="btn secondary" id="chooseCover">выберите файл</button></p>
+                <p class="help-text">PNG или JPG, не более 8 Мб</p>
+              </div>
+            </label>
+            <div class="input-field">
+              Превью
+              <div class="preview" id="coverPreview">
+                <span class="preview-placeholder">Обложка появится здесь</span>
+              </div>
+            </div>
+            <label class="input-field" style="grid-column: 1 / -1;">
+              Трейлер / Видео
+              <input type="url" name="trailer" placeholder="https://youtu.be/...">
+              <p class="help-text">Укажите ссылку на YouTube или Vimeo</p>
+            </label>
+          </div>
+
+          <h2 class="section-title">Прайс и доступность</h2>
+          <div class="form-grid">
+            <label class="input-field">
+              Цена, ₽
+              <input type="number" name="price" min="0" step="0.01" placeholder="4490" required>
+            </label>
+            <label class="input-field">
+              Старая цена (если есть)
+              <input type="number" name="oldPrice" min="0" step="0.01" placeholder="4990">
+            </label>
+            <label class="input-field">
+              Остаток на складе
+              <input type="number" name="stock" min="0" step="1" placeholder="24" required>
+            </label>
+            <label class="input-field">
+              Возрастной рейтинг
+              <select name="pegi" required>
+                <option value="">PEGI</option>
+                <option>3+</option>
+                <option>7+</option>
+                <option>12+</option>
+                <option>16+</option>
+                <option>18+</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-grid" style="align-items: flex-start;">
+            <label class="input-field">
+              Доступность
+              <label class="toggle">
+                <input type="checkbox" name="published" checked>
+                <span class="toggle-slider"></span>
+                В продаже
+              </label>
+            </label>
+            <label class="input-field">
+              Предзаказ
+              <label class="toggle">
+                <input type="checkbox" name="preorder">
+                <span class="toggle-slider"></span>
+                Открыт предзаказ
+              </label>
+            </label>
+            <div class="input-field" style="grid-column: 1 / -1;">
+              Приоритет в выдаче
+              <div class="range-group">
+                <input type="range" min="0" max="100" value="60" id="priorityRange">
+                <div class="range-output">Текущий уровень продвижения: <strong id="priorityValue">60%</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <p class="help-text">Перед сохранением проверьте корректность данных и наличие ключевых тегов.</p>
+            <button class="btn secondary" type="reset">Очистить</button>
+            <button class="btn" type="submit">Сохранить игру</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const featureInput = document.querySelector('#featureInput');
+    const featureList = document.querySelector('#featureList');
+    const gameForm = document.querySelector('#gameForm');
+    const formStatus = document.querySelector('#formStatus');
+    const description = gameForm.elements.description;
+    const descCount = document.querySelector('#descCount');
+    const coverInput = document.querySelector('#coverInput');
+    const coverDropzone = document.querySelector('#coverDropzone');
+    const coverPreview = document.querySelector('#coverPreview');
+    const chooseCover = document.querySelector('#chooseCover');
+    const priorityRange = document.querySelector('#priorityRange');
+    const priorityValue = document.querySelector('#priorityValue');
+
+    let features = [];
+
+    const renderFeatures = () => {
+      featureList.innerHTML = '';
+      features.forEach((feature, index) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.innerHTML = `${feature}<button type="button" aria-label="Удалить" data-index="${index}">×</button>`;
+        featureList.appendChild(chip);
+      });
+    };
+
+    featureInput.addEventListener('keydown', (event) => {
+      const value = featureInput.value.trim();
+      if (!value) return;
+
+      if (event.key === 'Enter' || event.key === ',') {
+        event.preventDefault();
+        if (!features.includes(value)) {
+          features.push(value);
+          renderFeatures();
+          featureInput.value = '';
+        }
+      }
+    });
+
+    featureList.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-index]');
+      if (!button) return;
+      const index = Number(button.dataset.index);
+      features.splice(index, 1);
+      renderFeatures();
+    });
+
+    description.addEventListener('input', () => {
+      descCount.textContent = description.value.length;
+    });
+
+    const updatePriority = () => {
+      priorityValue.textContent = `${priorityRange.value}%`;
+    };
+    priorityRange.addEventListener('input', updatePriority);
+    updatePriority();
+
+    const showCoverPreview = (file) => {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        coverPreview.innerHTML = `<img src="${event.target.result}" alt="Обложка игры">`;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    chooseCover.addEventListener('click', () => coverInput.click());
+    coverDropzone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      coverDropzone.style.borderColor = 'rgba(99, 102, 241, 0.8)';
+    });
+
+    coverDropzone.addEventListener('dragleave', () => {
+      coverDropzone.style.borderColor = 'rgba(148, 163, 184, 0.4)';
+    });
+
+    coverDropzone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      coverDropzone.style.borderColor = 'rgba(148, 163, 184, 0.4)';
+      const file = event.dataTransfer.files[0];
+      coverInput.files = event.dataTransfer.files;
+      showCoverPreview(file);
+    });
+
+    coverInput.addEventListener('change', () => {
+      const file = coverInput.files[0];
+      showCoverPreview(file);
+    });
+
+    const validateForm = () => {
+      const requiredFields = ['title', 'publisher', 'platform', 'releaseDate', 'genre', 'sku', 'price', 'stock', 'pegi', 'description'];
+      for (const fieldName of requiredFields) {
+        const field = gameForm.elements[fieldName];
+        if (!field) continue;
+        if (!field.value.trim()) {
+          field.focus();
+          return false;
+        }
+      }
+      return true;
+    };
+
+    const showStatus = (message, isError = false) => {
+      formStatus.textContent = message;
+      formStatus.classList.toggle('danger', isError);
+      formStatus.classList.add('visible');
+      setTimeout(() => formStatus.classList.remove('visible'), 3500);
+    };
+
+    gameForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const isValid = validateForm();
+      if (!isValid) {
+        showStatus('Пожалуйста, заполните все обязательные поля.', true);
+        return;
+      }
+
+      const formData = new FormData(gameForm);
+      formData.set('features', JSON.stringify(features));
+      // Имитация успешной отправки
+      setTimeout(() => {
+        showStatus('Игра успешно сохранена 🎉');
+        gameForm.reset();
+        features = [];
+        renderFeatures();
+        coverPreview.innerHTML = '<span class="preview-placeholder">Обложка появится здесь</span>';
+        descCount.textContent = '0';
+        updatePriority();
+      }, 500);
+    });
+  </script>
+</body>
+</html>
